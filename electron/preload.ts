@@ -19,6 +19,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveSettings: (settings: any) => ipcRenderer.invoke('save-settings', settings),
   loadSettings: () => ipcRenderer.invoke('load-settings'),
 
+  saveCategories: (categories: any, categoryDefaultTemplates: any) =>
+    ipcRenderer.invoke('save-categories', { categories, categoryDefaultTemplates }),
+  loadCategories: () => ipcRenderer.invoke('load-categories'),
+
   selectSavePath: () => ipcRenderer.invoke('select-save-path'),
   exportToWord: (params: { content: Buffer; fileName: string; savePath: string }) =>
     ipcRenderer.invoke('export-to-word', params)

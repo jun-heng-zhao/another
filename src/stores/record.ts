@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { MedicalRecord, Template, TemplateFragment, Category } from '@/types'
-import { useSettingsStore } from './settings'
+import type { MedicalRecord, Template, Category } from '@/types'
 
 const generateRecordId = () => {
   const now = new Date()
@@ -220,9 +219,7 @@ export const useRecordStore = defineStore('record', () => {
 
   const saveCategories = () => {
     if (window.electronAPI) {
-      // 注意：Electron API 可能没有 saveCategories 方法，这里使用本地存储
-      localStorage.setItem('categories', JSON.stringify(categoriesList.value))
-      localStorage.setItem('categoryDefaultTemplates', JSON.stringify(categoryDefaultTemplates.value))
+      void window.electronAPI.saveCategories(categoriesList.value, categoryDefaultTemplates.value)
     } else {
       localStorage.setItem('categories', JSON.stringify(categoriesList.value))
       localStorage.setItem('categoryDefaultTemplates', JSON.stringify(categoryDefaultTemplates.value))
@@ -230,36 +227,13 @@ export const useRecordStore = defineStore('record', () => {
   }
 
   // 加载分类
-  const loadCategories = () => {
+  const loadCategories = async () => {
     try {
       if (window.electronAPI) {
-        // 这里需要在 Electron 主进程中实现 loadCategories 方法
-        // 暂时从本地存储加载
-        const stored = localStorage.getItem('categories')
-        if (stored) {
-          try {
-            const parsed = JSON.parse(stored)
-            // 检查是否是树形结构
-            if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].id) {
-              categoriesList.value = parsed
-            } else {
-              // 旧格式，转换为树形结构
-              const oldCategories = parsed
-              categoriesList.value = oldCategories.map((name: string) => ({
-                id: generateCategoryId(),
-                name,
-                parentId: null,
-                children: []
-              }))
-              saveCategories()
-            }
-          } catch {
-            categoriesList.value = []
-          }
-        }
-        const storedTemplates = localStorage.getItem('categoryDefaultTemplates')
-        if (storedTemplates) {
-          categoryDefaultTemplates.value = JSON.parse(storedTemplates)
+        const result = await window.electronAPI.loadCategories()
+        if (result.success) {
+          categoriesList.value = result.categories || []
+          categoryDefaultTemplates.value = result.categoryDefaultTemplates || {}
         }
       } else {
         const stored = localStorage.getItem('categories')
@@ -382,7 +356,7 @@ export const useRecordStore = defineStore('record', () => {
         }
       }
       // 加载分类
-      loadCategories()
+      await loadCategories()
     } catch (error) {
       console.error('加载病历列表失败:', error)
     } finally {

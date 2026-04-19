@@ -2,6 +2,8 @@
 
 基于 Vue 3 + Electron + Element Plus + Pinia 的病历书写桌面应用。
 
+本分支已将“本地 JSON 文件/浏览器 localStorage”的数据持久化改为：Electron 主进程（Node.js）直连 MySQL。
+
 ## 功能特性
 
 ### 用户管理模块
@@ -57,6 +59,7 @@
 - **状态管理**: Pinia
 - **构建工具**: Vite
 - **Word 导出**: docx.js
+- **数据库**: MySQL（主进程通过 mysql2 连接）
 
 ## 项目结构
 
@@ -97,6 +100,24 @@ medical-record-system/
 cd medical-record-system
 npm install
 ```
+
+### MySQL 配置
+
+应用启动时会自动连接 MySQL，并自动创建数据库与表结构（如果不存在）。
+
+通过环境变量配置连接信息：
+
+```bash
+export MYSQL_HOST=127.0.0.1
+export MYSQL_PORT=3306
+export MYSQL_USER=root
+export MYSQL_PASSWORD=你的密码
+export MYSQL_DATABASE=medical_record_system
+```
+
+说明：
+- `MYSQL_DATABASE` 不存在时会自动创建
+- 表结构会自动创建：records、templates、app_kv
 
 ### 开发模式
 
@@ -169,18 +190,16 @@ npm run dist
 
 ## 数据存储
 
-所有数据均存储在本地：
+所有数据存储在 MySQL 中：
 
-- **病历文件**: `~/MedicalRecordSystem/records/`
-- **模板文件**: `~/MedicalRecordSystem/templates/`
-- **词库文件**: `~/MedicalRecordSystem/wordLibrary.json`
-- **设置文件**: `~/MedicalRecordSystem/settings.json`
+- `records`：病历（按 recordId 主键）
+- `templates`：模板（按 templateId 主键）
+- `app_kv`：词库、设置、分类等 KV 数据
 
 ## 注意事项
 
 1. 语音输入功能需要连接语音识别服务器
-2. 所有数据保存在本地，请定期备份
-3. 病历文件格式为 JSON，可直接查看
+2. 数据保存在 MySQL，请自行做备份与权限控制
 
 ## License
 

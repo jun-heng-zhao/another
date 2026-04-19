@@ -114,6 +114,8 @@ declare global {
       loadWordLibrary: () => Promise<{ success: boolean; data?: WordLibrary; error?: string }>
       saveSettings: (settings: UserSettings) => Promise<{ success: boolean; error?: string }>
       loadSettings: () => Promise<{ success: boolean; data?: UserSettings | null; error?: string }>
+      saveCategories: (categories: Category[], categoryDefaultTemplates: Record<string, string>) => Promise<{ success: boolean; error?: string }>
+      loadCategories: () => Promise<{ success: boolean; categories?: Category[]; categoryDefaultTemplates?: Record<string, string>; error?: string }>
       selectSavePath: () => Promise<{ success: boolean; path?: string; canceled?: boolean }>
       exportToWord: (params: { content: Uint8Array; fileName: string; savePath: string }) => Promise<{ success: boolean; path?: string; error?: string }>
     }
